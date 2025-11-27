@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Search</title>
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+    body {
+        background-color: #f4f4f4;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 20px;
+        font-family: Arial, sans-serif;
+    }
+    h1 {
+        color: #1b3792;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    #search-container {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        width: 300px; /* smaller search bar container */
+    }
+    #inp {
+        flex: 1;
+        padding: 5px 10px;
+        font-size: 0.9rem;
+    }
+    #srch {
+        padding: 5px 10px;
+        font-size: 0.9rem;
+    }
+    #result {
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    .card {
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+
+<h1>Movie Search</h1>
+<div id="search-container">
+    <input type="text" id="inp" placeholder="Enter Movie Name" class="form-control">
+    <button id="srch" class="btn btn-primary">Search</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+const inpdata = document.getElementById("inp")
+const srchmovie = document.getElementById("srch")
+const reslt = document.getElementById("result")
+
+srchmovie.addEventListener("click", fetchmovie)
+
+async function fetchmovie() {
+    const movie = inpdata.value.trim()
+    if(movie !== "") {
+        try {
+            const response = await fetch(`https://www.omdbapi.com/?t=${movie}&apikey=185f05cb`)
+            const data = await response.json()
+
+            if(data.Response === "False"){
+                reslt.innerHTML = `<p class="text-danger">Movie not found</p>`;
+                return;
+            }
+
+            const htmldata = `
+                <div class="card" style="width: 18rem;">
+                    <img src="${data.Poster}" class="card-img-top" alt="${data.Title}">
+                    <div class="card-body">
+                        <h5 class="card-title">${data.Title}</h5>
+                        <p class="card-text">${data.Year}</p>
+                    </div>
+                </div>
+            `
+            reslt.innerHTML = htmldata
+        } catch(error) {
+            console.error("Movie not found", error);
+            reslt.innerHTML = `<p class="text-danger">Error fetching movie</p>`;
+        }
+    }
+}
+</script>
+</body>
+</html>
